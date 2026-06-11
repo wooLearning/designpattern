@@ -1,0 +1,1779 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Pattern Guidebook - Java + UVM</title>
+  <style>
+    :root {
+      --paper: #f6f7f4;
+      --surface: #ffffff;
+      --ink: #172027;
+      --muted: #64717d;
+      --line: #dfe4de;
+      --forest: #0d6244;
+      --forest-dark: #084730;
+      --blue: #145ca8;
+      --amber: #a96708;
+      --red: #a23b32;
+      --code: #101720;
+      --code-line: #293545;
+      --soft-green: #e4f0ea;
+      --soft-blue: #e8f0f7;
+      --soft-amber: #f5ead9;
+      --soft-red: #f7e7e4;
+      --shadow: 0 16px 40px rgba(25, 35, 42, 0.08);
+      --shadow-soft: 0 8px 22px rgba(25, 35, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Inter", "Pretendard", "Noto Sans KR", "Segoe UI", Arial, sans-serif;
+      line-height: 1.62;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 292px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      overflow: auto;
+    }
+
+    .rail-wrap {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      min-height: 100%;
+    }
+
+    .icon-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 24px 12px;
+      background: linear-gradient(180deg, var(--forest-dark), #0b6044);
+      color: #fff;
+    }
+
+    .rail-mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .rail-dot {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .rail-dot.active {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .sidebar-panel {
+      padding: 26px 18px 24px;
+    }
+
+    .brand {
+      margin-bottom: 24px;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .brand strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 20px;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .nav-group {
+      margin: 22px 0;
+    }
+
+    .nav-group h2 {
+      margin: 0 0 8px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .nav-group a {
+      display: block;
+      padding: 8px 10px;
+      color: #31414c;
+      text-decoration: none;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+
+    .nav-group a:hover {
+      background: #eef4ef;
+      color: var(--forest);
+    }
+
+    .progress-card {
+      margin-top: 28px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfcfa;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .progress-card b {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e3e9e3;
+      overflow: hidden;
+    }
+
+    .progress-track span {
+      display: block;
+      width: 35%;
+      height: 100%;
+      background: var(--forest);
+    }
+
+    .progress-card p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    main {
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px min(5vw, 54px);
+      background: rgba(246, 247, 244, 0.88);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .crumb {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: min(460px, 48vw);
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      box-shadow: var(--shadow-soft);
+      font-size: 13px;
+    }
+
+    .search-box span {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--forest);
+    }
+
+    .hero {
+      padding: 34px min(5vw, 54px) 32px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(360px, 1.1fr);
+      align-items: stretch;
+      gap: 20px;
+      max-width: 1440px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--forest);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 920px;
+      margin: 0;
+      font-size: clamp(38px, 4.9vw, 68px);
+      line-height: 1.02;
+      letter-spacing: 0;
+      font-weight: 850;
+    }
+
+    .hero p {
+      max-width: 840px;
+      margin: 18px 0 0;
+      color: #45525d;
+      font-size: 17px;
+    }
+
+    .hero-panel {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .learning-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      background: var(--surface);
+    }
+
+    .learning-figure figcaption {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .hero-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 980px;
+      margin-top: 22px;
+    }
+
+    .hero-tile {
+      min-height: 92px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 12px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-tile b {
+      display: block;
+      font-size: 22px;
+      color: var(--forest);
+    }
+
+    .hero-tile span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .summary-tiles {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .summary-tile {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfcfa;
+    }
+
+    .summary-tile h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .summary-tile p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .preview-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfcfa;
+    }
+
+    .preview-card h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+    }
+
+    .mini-code {
+      display: grid;
+      gap: 6px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--code);
+    }
+
+    .mini-code span {
+      height: 8px;
+      border-radius: 999px;
+      background: #5f7084;
+    }
+
+    .mini-code span:nth-child(2) {
+      width: 72%;
+      background: #77a891;
+    }
+
+    .mini-code span:nth-child(3) {
+      width: 56%;
+      background: #9fbaea;
+    }
+
+    .mini-flow {
+      display: grid;
+      gap: 8px;
+    }
+
+    .mini-flow div {
+      padding: 8px 10px;
+      border: 1px solid #c8d6cf;
+      border-radius: 8px;
+      background: #f4faf6;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    section {
+      padding: 42px min(5vw, 54px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    section > h2 {
+      margin: 0 0 14px;
+      font-size: clamp(26px, 3vw, 40px);
+      line-height: 1.08;
+      letter-spacing: 0;
+      font-weight: 820;
+    }
+
+    section > p {
+      max-width: 880px;
+      color: #4f5c66;
+      font-size: 17px;
+    }
+
+    .learning-figure {
+      margin: 24px 0;
+      max-width: 1120px;
+    }
+
+    .figure-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 18px;
+      align-items: start;
+      margin-top: 24px;
+    }
+
+    .band {
+      background: var(--surface);
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid > *,
+    .split > *,
+    .deep-card,
+    .card,
+    .pattern-column {
+      min-width: 0;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      padding: 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.18;
+    }
+
+    .card p,
+    .card li {
+      color: #52606a;
+    }
+
+    .tagline {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--soft-blue);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .callout {
+      margin: 24px 0;
+      padding: 18px 20px;
+      border-left: 4px solid var(--forest);
+      background: var(--soft-green);
+      border-radius: 0 12px 12px 0;
+    }
+
+    .callout.warn {
+      border-color: var(--amber);
+      background: var(--soft-amber);
+    }
+
+    .pattern-map {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .pattern-column {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .pattern-column h3 {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+
+    .pattern-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pattern-list li {
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f9faf8;
+      color: #40505b;
+      font-size: 13px;
+    }
+
+    .deep-card {
+      margin-top: 28px;
+      padding: 28px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .deep-head {
+      display: flex;
+      gap: 18px;
+      align-items: start;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+    }
+
+    .deep-head h3 {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.05;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: var(--soft-green);
+      color: var(--forest);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .diagram {
+      display: grid;
+      grid-template-columns: 1fr 44px 1fr 44px 1fr;
+      align-items: stretch;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .node {
+      display: grid;
+      place-items: center;
+      min-height: 76px;
+      padding: 12px;
+      border: 1px solid #cdd5d1;
+      border-radius: 12px;
+      background: #f8fbf8;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .arrow {
+      display: grid;
+      place-items: center;
+      color: var(--forest);
+      font-weight: 900;
+      font-size: 22px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px;
+      overflow: auto;
+      max-width: 100%;
+      background: var(--code);
+      color: #edf5f1;
+      border-radius: 12px;
+      border: 1px solid var(--code-line);
+      font-size: 13px;
+      line-height: 1.5;
+      tab-size: 2;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .code-title {
+      margin: 0 0 8px;
+      color: #3f4b55;
+      font-size: 14px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 22px 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      display: table;
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef2ec;
+      color: #2d393f;
+      font-size: 13px;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .study-order {
+      counter-reset: step;
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .study-order li {
+      counter-increment: step;
+      position: relative;
+      margin-bottom: 14px;
+      padding: 18px 18px 18px 58px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .study-order li::before {
+      content: counter(step);
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--forest);
+      color: white;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    details {
+      margin: 12px 0;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .source-list li {
+      margin-bottom: 9px;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 1500px) {
+      .figure-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        display: block;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .rail-wrap {
+        display: block;
+      }
+
+      .icon-rail {
+        display: none;
+      }
+
+      .sidebar-panel {
+        padding: 20px;
+      }
+
+      .topbar {
+        position: relative;
+        flex-wrap: wrap;
+      }
+
+      .search-box {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .nav-group a {
+        display: inline-block;
+        margin-right: 12px;
+      }
+
+      .hero-strip,
+      .pattern-map,
+      .grid.two,
+      .grid.three,
+      .split,
+      .hero-inner,
+      .figure-grid,
+      .preview-grid,
+      .summary-tiles {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      section,
+      .hero {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .deep-card {
+        padding: 18px;
+      }
+
+      .deep-head {
+        display: block;
+      }
+
+      .badge {
+        display: inline-block;
+        margin-top: 12px;
+      }
+
+      .diagram {
+        grid-template-columns: 1fr;
+      }
+
+      .arrow {
+        transform: rotate(90deg);
+        min-height: 20px;
+      }
+
+      table {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+      }
+
+      thead,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+        width: 100%;
+      }
+
+      th,
+      td {
+        overflow-wrap: anywhere;
+      }
+
+      tr {
+        border-bottom: 1px solid var(--line);
+      }
+
+      tr:last-child {
+        border-bottom: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Guide navigation">
+      <div class="rail-wrap">
+        <div class="icon-rail" aria-hidden="true">
+          <div class="rail-mark">DP</div>
+          <div class="rail-dot active">01</div>
+          <div class="rail-dot">J</div>
+          <div class="rail-dot">U</div>
+          <div class="rail-dot">GoF</div>
+          <div class="rail-dot">Lab</div>
+        </div>
+        <div class="sidebar-panel">
+          <div class="brand">
+            <small>Java + UVM</small>
+            <strong>Design Pattern Guidebook</strong>
+          </div>
+          <nav>
+            <div class="nav-group">
+              <h2>Start</h2>
+              <a href="#overview">큰 그림</a>
+              <a href="#questions">설계 질문</a>
+              <a href="#uvm-primer">UVM 먼저 보기</a>
+              <a href="#curriculum">학습 목차</a>
+              <a href="#map">23개 패턴 지도</a>
+            </div>
+            <div class="nav-group">
+              <h2>Creational</h2>
+              <a href="#creational-table">생성 패턴 비교표</a>
+              <a href="#reading-rules">오해 방지 규칙</a>
+              <a href="#factory-method">Factory Method</a>
+              <a href="#abstract-factory">Abstract Factory</a>
+              <a href="#builder">Builder</a>
+              <a href="#prototype">Prototype</a>
+              <a href="#singleton">Singleton</a>
+            </div>
+            <div class="nav-group">
+              <h2>UVM Lens</h2>
+              <a href="#uvm-map">UVM에서 보이는 패턴</a>
+              <a href="#anti-patterns">주의할 지점</a>
+              <a href="#sources">자료 출처</a>
+            </div>
+          </nav>
+          <div class="progress-card" aria-label="Guide progress">
+            <b>초안 진행률</b>
+            <div class="progress-track"><span></span></div>
+            <p>생성 패턴 심화와 UVM 연결부터 구축 중</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="crumb">Guide / Creational Patterns / UVM Lens</div>
+        <div class="search-box" role="search" aria-label="Guide search preview">
+          <span>⌕</span>
+          <div>Singleton, Factory, config_db, sequence로 찾아보기</div>
+        </div>
+      </div>
+      <header class="hero">
+        <div class="hero-inner">
+          <div>
+            <p class="eyebrow">Study-first guidebook</p>
+            <h1>디자인 패턴을 외우지 말고, 생성 지점부터 장악하기</h1>
+            <p>
+              Refactoring.Guru의 카탈로그를 출발점으로 삼되, 이 문서는 더 실전적인 학습 노트다.
+              Java 예제는 객체지향 설계 감각을 잡기 위한 기준선이고, UVM 예제는 검증 환경에서
+              같은 아이디어가 어떻게 프레임워크 기능으로 나타나는지 비교하기 위한 렌즈다.
+            </p>
+          </div>
+          <div class="hero-panel" aria-label="Guide preview panels">
+            <div class="summary-tiles">
+              <article class="summary-tile">
+                <span class="tagline">Creational</span>
+                <h3>객체 생성</h3>
+                <p>타입 선택과 조립 책임을 숨긴다.</p>
+              </article>
+              <article class="summary-tile">
+                <span class="tagline">Java</span>
+                <h3>코드 기준선</h3>
+                <p>interface와 composition으로 읽는다.</p>
+              </article>
+              <article class="summary-tile">
+                <span class="tagline">UVM</span>
+                <h3>검증 렌즈</h3>
+                <p>factory와 phase 위치로 다시 본다.</p>
+              </article>
+            </div>
+            <div class="preview-grid">
+              <article class="preview-card">
+                <h3>Java vs UVM 코드 비교</h3>
+                <div class="mini-code" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </article>
+              <article class="preview-card">
+                <h3>UVM 흐름</h3>
+                <div class="mini-flow" aria-hidden="true">
+                  <div>build_phase</div>
+                  <div>factory override</div>
+                  <div>config_db scope</div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+        <div class="hero-strip" aria-label="Guide highlights">
+          <div class="hero-tile"><b>23</b><span>GoF 패턴 전체 지도</span></div>
+          <div class="hero-tile"><b>5</b><span>생성 패턴 상세 해설</span></div>
+          <div class="hero-tile"><b>2</b><span>Java와 UVM 비교 코드</span></div>
+          <div class="hero-tile"><b>1</b><span>먼저 만들고 계속 키울 HTML</span></div>
+        </div>
+      </header>
+
+      <section id="overview">
+        <h2>큰 그림</h2>
+        <p>
+          디자인 패턴은 "이 코드를 이렇게 써라"가 아니라, 반복되는 설계 문제를 팀이 빠르게
+          말할 수 있게 해주는 어휘다. 이름을 외우는 것보다 중요한 질문은 세 가지다.
+          객체를 누가 만드는가, 관계를 어떻게 조립하는가, 런타임 행동을 어디서 바꾸는가.
+        </p>
+        <figure class="learning-figure">
+          <img src="assets/gof-pattern-categories-clean.png" alt="Infographic comparing Creational, Structural, and Behavioral design pattern categories">
+          <figcaption>
+            GoF 패턴의 첫 지도. 생성은 객체가 태어나는 지점, 구조는 객체가 맞물리는 방식,
+            행동은 책임과 메시지가 흐르는 방식을 다룬다.
+          </figcaption>
+        </figure>
+        <div class="grid three">
+          <article class="card">
+            <span class="tagline">Creational</span>
+            <h3>생성을 숨긴다</h3>
+            <p>구체 클래스, 생성자 인자, 객체 조립 순서가 클라이언트 코드로 새어 나오지 않게 한다.</p>
+          </article>
+          <article class="card">
+            <span class="tagline">Structural</span>
+            <h3>관계를 조립한다</h3>
+            <p>객체와 클래스가 커질 때 어댑터, 래퍼, 트리, 대리자를 통해 구조적 복잡도를 낮춘다.</p>
+          </article>
+          <article class="card">
+            <span class="tagline">Behavioral</span>
+            <h3>행동을 분리한다</h3>
+            <p>알고리즘, 상태 전환, 이벤트 전달, 요청 처리 순서를 독립된 객체로 옮긴다.</p>
+          </article>
+        </div>
+        <div class="callout">
+          <b>이 가이드의 관점:</b> 처음에는 생성 패턴을 깊게 판다. 객체가 어디서 태어나는지 보이면
+          의존성, 테스트 가능성, 확장 포인트, UVM factory override가 한꺼번에 이해되기 시작한다.
+        </div>
+      </section>
+
+      <section id="questions" class="band">
+        <h2>패턴 이전의 설계 질문</h2>
+        <p>
+          패턴 이름을 보기 전에 아래 질문을 먼저 던진다. 이 질문이 없으면 Factory, Builder, Singleton 같은
+          이름은 금방 암기 카드가 된다. 좋은 패턴 학습은 "어떤 압력이 생겨서 이 구조가 필요해졌는가"를
+          찾는 일이다.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>질문</th>
+              <th>Java에서 보이는 모습</th>
+              <th>UVM에서 보이는 모습</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>누가 객체를 만드는가?</td>
+              <td>생성자, static factory, DI container, test fixture</td>
+              <td><code>build_phase</code>, <code>type_id::create</code>, factory override</td>
+            </tr>
+            <tr>
+              <td>누가 의존성을 전달하는가?</td>
+              <td>생성자 주입, setter, method parameter</td>
+              <td><code>uvm_config_db</code>, parent-child hierarchy, sequencer 연결</td>
+            </tr>
+            <tr>
+              <td>무엇이 고정되고 무엇이 바뀌는가?</td>
+              <td>인터페이스는 고정, 구현체는 교체</td>
+              <td>testbench 구조는 유지, agent/driver/item 타입은 교체</td>
+            </tr>
+            <tr>
+              <td>상속인가 조합인가?</td>
+              <td>abstract class로 뼈대를 두거나, interface 구현체를 끼운다</td>
+              <td>base test/env를 확장하되 config와 factory로 변형을 주입한다</td>
+            </tr>
+            <tr>
+              <td>런타임에 바뀌어야 하는가?</td>
+              <td>설정 파일, profile, feature flag에 따라 객체 선택</td>
+              <td>test별 override, instance override, sequence 선택</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="uvm-primer">
+        <h2>UVM 먼저 스케치</h2>
+        <p>
+          Java 예제는 작은 객체 그래프를 직접 만들고 호출하는 느낌이 강하다. 반면 UVM은 이미 component hierarchy,
+          phase, factory, TLM 연결, sequence 실행 규칙을 가진 프레임워크다. 그래서 이 가이드의 UVM 비교는
+          "GoF 패턴과 완전히 같다"가 아니라 "같은 설계 의도가 UVM 관용구에서 어떻게 보이는가"로 읽어야 한다.
+        </p>
+        <div class="callout">
+          <b>버전 노트:</b> 예제는 UVM 1.2와 IEEE 1800.2 계열에서 공통적으로 쓰이는 관용구를 중심으로 둔다.
+          실제 프로젝트에서는 사용 중인 simulator와 UVM reference implementation 버전에 맞춰 API 세부 차이를 확인한다.
+        </div>
+        <div class="figure-grid">
+          <figure class="learning-figure">
+            <img src="assets/uvm-factory-config-flow-clean.png" alt="Diagram showing UVM Test, Env, Agent, Driver, Monitor, Scoreboard, DUT, factory override, config_db, and build/connect/run phases">
+            <figcaption>
+              UVM에서는 생성, 설정 전달, 연결, 실행이 phase와 hierarchy 안에서 일어난다.
+              그래서 pattern 이름보다 생명주기 위치를 먼저 보는 편이 안전하다.
+            </figcaption>
+          </figure>
+          <div class="diagram" aria-label="UVM lifecycle">
+            <div class="node">build_phase<br>생성</div>
+            <div class="arrow">→</div>
+            <div class="node">connect_phase<br>TLM 연결</div>
+            <div class="arrow">→</div>
+            <div class="node">run_phase<br>stimulus/observe</div>
+          </div>
+        </div>
+        <div class="grid three">
+          <article class="card">
+            <h3>Hierarchy</h3>
+            <p>test, env, agent, driver, monitor, scoreboard가 계층을 이루므로 생성 위치와 scope가 중요하다.</p>
+          </article>
+          <article class="card">
+            <h3>Factory</h3>
+            <p>타입 등록과 override 규칙을 통해 기존 생성 지점을 바꾸지 않고 구체 타입을 대체한다.</p>
+          </article>
+          <article class="card">
+            <h3>Config</h3>
+            <p>설정은 전역 변수처럼 흩뿌리는 것이 아니라 필요한 계층에 좁게 전달해야 재사용성이 산다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="curriculum" class="band">
+        <h2>학습 목차</h2>
+        <p>
+          처음부터 23개를 일렬로 외우면 금방 흐릿해진다. 아래 순서로 보면 각 패턴이 풀려는
+          문제가 앞 단계에서 자연스럽게 드러난다.
+        </p>
+        <ol class="study-order">
+          <li><b>설계 질문:</b> 생성, 의존성 전달, 변경 지점, 상속/조합, 런타임 교체 필요성을 먼저 묻는다.</li>
+          <li><b>기초 문법:</b> 인터페이스, abstract class, composition, delegation, 다형성 호출을 정리한다.</li>
+          <li><b>짧은 SOLID:</b> 모든 원칙을 외우기보다 SRP, OCP, DIP를 패턴과 연결한다.</li>
+          <li><b>UVM 프라이머:</b> component hierarchy, phase, factory, config_db, sequence, TLM을 먼저 훑는다.</li>
+          <li><b>생성 패턴:</b> Factory Method, Abstract Factory, Builder, Prototype, Singleton을 코드로 비교한다.</li>
+          <li><b>구조 패턴:</b> Adapter와 Facade로 경계면을 만들고, Decorator/Proxy로 호출을 감싼다.</li>
+          <li><b>행동 패턴:</b> Strategy, State, Observer, Command, Template Method를 실전 로직에 붙여 본다.</li>
+          <li><b>리팩터링 연결:</b> switch, 긴 생성자, 전역 상태, 거대한 클래스가 어떤 패턴 신호인지 되짚는다.</li>
+          <li><b>UVM 재독해:</b> factory, config_db, sequence, callback, analysis port를 패턴 언어로 다시 읽는다.</li>
+        </ol>
+      </section>
+
+      <section id="map">
+        <h2>23개 패턴 지도</h2>
+        <p>
+          Refactoring.Guru의 분류처럼 GoF 패턴은 생성, 구조, 행동으로 묶어 보는 것이 출발점이다.
+          SourceMaking도 같은 틀에서 클래스/객체 조립과 책임 배분을 설명한다. 이 지도는 나중에
+          각 패턴의 상세 장을 추가할 때 목차가 된다.
+        </p>
+        <div class="pattern-map">
+          <div class="pattern-column">
+            <h3>Creational</h3>
+            <ul class="pattern-list">
+              <li>Factory Method</li>
+              <li>Abstract Factory</li>
+              <li>Builder</li>
+              <li>Prototype</li>
+              <li>Singleton</li>
+            </ul>
+          </div>
+          <div class="pattern-column">
+            <h3>Structural</h3>
+            <ul class="pattern-list">
+              <li>Adapter</li>
+              <li>Bridge</li>
+              <li>Composite</li>
+              <li>Decorator</li>
+              <li>Facade</li>
+              <li>Flyweight</li>
+              <li>Proxy</li>
+            </ul>
+          </div>
+          <div class="pattern-column">
+            <h3>Behavioral</h3>
+            <ul class="pattern-list">
+              <li>Chain of Responsibility</li>
+              <li>Command</li>
+              <li>Iterator</li>
+              <li>Mediator</li>
+              <li>Memento</li>
+              <li>Observer</li>
+              <li>State</li>
+              <li>Strategy</li>
+              <li>Template Method</li>
+              <li>Visitor</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="creational-table" class="band">
+        <h2>생성 패턴 비교표</h2>
+        <p>
+          아래 표는 일부러 "UVM의 이것이 GoF의 이것이다"라고 단정하지 않는다. UVM은 이미 factory, phase,
+          hierarchy를 품은 프레임워크라서 1:1 번역보다 의도, 제약, 경고를 같이 보는 편이 정확하다.
+        </p>
+        <figure class="learning-figure">
+          <img src="assets/creational-patterns-map-clean.png" alt="Infographic comparing Factory Method, Abstract Factory, Builder, Prototype, and Singleton">
+          <figcaption>
+            생성 패턴은 모두 "new를 어디에 둘 것인가"라는 질문에서 출발하지만, 타입 선택,
+            제품군 선택, 단계적 조립, 복제, 전역 접근처럼 서로 다른 압력을 해결한다.
+          </figcaption>
+        </figure>
+        <table>
+          <thead>
+            <tr>
+              <th>패턴</th>
+              <th>Java에서 잡을 감각</th>
+              <th>UVM에서 읽는 감각</th>
+              <th>반드시 넣을 경고</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Factory Method</td>
+              <td>생성 메서드를 override하거나 factory 호출로 구체 타입을 숨긴다.</td>
+              <td><code>type_id::create()</code>와 factory override가 생성 지점의 확장성을 만든다.</td>
+              <td>UVM factory는 단순 factory method가 아니라 registry와 override 메커니즘까지 포함한다.</td>
+            </tr>
+            <tr>
+              <td>Abstract Factory</td>
+              <td>서로 호환되는 제품군을 한 factory에서 만든다.</td>
+              <td>프로토콜별 agent/driver/monitor/item family를 한 설정 단위로 다룬다.</td>
+              <td>config object 자체가 factory는 아니다. 제품군 선택 의도를 설명하기 위한 비교다.</td>
+            </tr>
+            <tr>
+              <td>Builder</td>
+              <td>복잡한 설정 객체를 단계적으로 조립하고 마지막에 검증한다.</td>
+              <td>test가 <code>agent_cfg</code>를 조립한 뒤 scoped <code>config_db::set</code>으로 전달한다.</td>
+              <td>모든 값을 optional로 만들면 Builder가 아니라 늦게 터지는 설정 오류가 된다.</td>
+            </tr>
+            <tr>
+              <td>Prototype</td>
+              <td>기존 객체를 복제해 작은 차이만 바꾼다.</td>
+              <td><code>uvm_object::clone</code>, <code>copy</code>, <code>do_copy</code>로 item 복제를 다룬다.</td>
+              <td>SystemVerilog handle 복사는 shallow copy가 되기 쉬워 deep copy 정책을 명시해야 한다.</td>
+            </tr>
+            <tr>
+              <td>Singleton</td>
+              <td>전역 접근 지점 하나를 제공한다.</td>
+              <td><code>uvm_factory::get()</code>, 전역 config/resource 접근의 편의와 위험을 본다.</td>
+              <td>전역성은 테스트 독립성, 재사용성, 디버깅 비용을 해칠 수 있다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="reading-rules">
+        <h2>오해 방지 규칙</h2>
+        <p>
+          Java와 UVM을 같이 놓으면 학습 속도는 빨라지지만, 이름만 맞춰 외우면 오히려 위험하다.
+          아래 규칙은 이 가이드 전체를 읽을 때 계속 붙잡아야 하는 안전장치다.
+        </p>
+        <div class="grid two">
+          <article class="card">
+            <span class="tagline">Rule 1</span>
+            <h3>같은 이름보다 같은 압력을 본다</h3>
+            <p>
+              Factory, Builder, Singleton이라는 이름이 아니라 "무엇이 바뀌어서 이 구조가 필요한가"를 먼저 본다.
+              UVM 연결은 정답표가 아니라 설계 압력을 읽는 렌즈다.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tagline">Rule 2</span>
+            <h3>UVM factory는 GoF 하나로 끝나지 않는다</h3>
+            <p>
+              <code>type_id::create()</code>는 Factory Method처럼 보이지만, UVM factory는 등록, 검색, type override,
+              instance override까지 포함하는 프레임워크 메커니즘이다.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tagline">Rule 3</span>
+            <h3>config_db는 Builder가 아니다</h3>
+            <p>
+              test가 config object를 조립하는 과정은 Builder 감각으로 읽을 수 있다. 하지만
+              <code>uvm_config_db</code> 자체는 계층적 설정 전달 장치이며, 넓은 scope로 쓰면 의존성이 숨는다.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tagline">Rule 4</span>
+            <h3>그림은 지도가 아니라 읽는 순서다</h3>
+            <p>
+              PNG 다이어그램은 전체 구현 구조를 완전하게 그린 UML이 아니다. 먼저 범주, 생성 압력, UVM phase 위치를
+              잡고, 상세 규칙은 코드와 표에서 확인한다.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="factory-method" class="band">
+        <article class="deep-card">
+          <div class="deep-head">
+            <div>
+              <h3>Factory Method</h3>
+              <p>객체 생성의 한 지점을 가상 메서드나 프레임워크 호출로 열어 두고, 실제 타입 선택을 하위 클래스나 설정에 맡긴다.</p>
+            </div>
+            <span class="badge">생성 책임의 확장점</span>
+          </div>
+
+          <div class="diagram" aria-label="Factory Method structure">
+            <div class="node">Client<br>환경을 사용</div>
+            <div class="arrow">→</div>
+            <div class="node">Creator<br>createDriver()</div>
+            <div class="arrow">→</div>
+            <div class="node">Product<br>Driver 구현체</div>
+          </div>
+
+          <div class="grid two">
+            <div>
+              <h4>언제 쓰나</h4>
+              <ul>
+                <li>생성할 구체 타입이 테스트, 설정, 플랫폼, 프로토콜에 따라 바뀐다.</li>
+                <li>클라이언트가 <code>new Concrete()</code>를 알면 재사용성이 급격히 떨어진다.</li>
+                <li>UVM에서는 base testbench를 유지한 채 특정 driver, monitor, sequence item만 바꾸고 싶다.</li>
+              </ul>
+            </div>
+            <div>
+              <h4>주의점</h4>
+              <ul>
+                <li>타입이 한두 개뿐이고 앞으로도 안 바뀌면 그냥 생성자를 쓰는 편이 낫다.</li>
+                <li>Factory 이름만 붙이고 내부가 거대한 <code>switch</code>라면 Strategy나 registry가 더 맞을 수 있다.</li>
+                <li>UVM override는 이미 만들어진 객체에는 적용되지 않는다. override 설정은 해당 객체의 <code>create()</code> 호출보다 앞서야 한다.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="split">
+            <div>
+              <p class="code-title">Java: 생성 메서드를 하위 클래스가 결정</p>
+              <pre><code>interface BusDriver {
+  void drive(String item);
+}
+
+final class AxiDriver implements BusDriver {
+  public void drive(String item) {
+    System.out.println("AXI drives " + item);
+  }
+}
+
+abstract class VerificationEnv {
+  private final BusDriver driver;
+
+  protected VerificationEnv() {
+    this.driver = createDriver();
+  }
+
+  protected abstract BusDriver createDriver();
+
+  public void runSmoke() {
+    driver.drive("reset-sequence");
+  }
+}
+
+final class AxiEnv extends VerificationEnv {
+  protected BusDriver createDriver() {
+    return new AxiDriver();
+  }
+}</code></pre>
+            </div>
+            <div>
+              <p class="code-title">UVM: create() 호출 지점은 유지, 타입은 factory가 바꿈</p>
+              <pre><code>class my_driver extends uvm_driver #(my_item);
+  `uvm_component_utils(my_driver)
+endclass
+
+class fast_driver extends my_driver;
+  `uvm_component_utils(fast_driver)
+endclass
+
+class my_agent extends uvm_agent;
+  `uvm_component_utils(my_agent)
+  my_driver drv;
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    drv = my_driver::type_id::create("drv", this);
+  endfunction
+endclass
+
+class fast_test extends base_test;
+  function void build_phase(uvm_phase phase);
+    fast_driver::type_id::set_type_override(
+      my_driver::get_type()
+    );
+    super.build_phase(phase);
+  endfunction
+endclass</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="abstract-factory">
+        <article class="deep-card">
+          <div class="deep-head">
+            <div>
+              <h3>Abstract Factory</h3>
+              <p>서로 맞물려야 하는 객체 "가족"을 한 공장에서 만든다. 한 제품만 바꾸는 것이 아니라 같은 변형군 전체를 바꾼다.</p>
+            </div>
+            <span class="badge">호환되는 제품군</span>
+          </div>
+
+          <div class="diagram" aria-label="Abstract Factory structure">
+            <div class="node">ProtocolFactory</div>
+            <div class="arrow">→</div>
+            <div class="node">Driver + Monitor<br>+ Scoreboard</div>
+            <div class="arrow">→</div>
+            <div class="node">AXI family<br>또는 APB family</div>
+          </div>
+
+          <p>
+            Factory Method가 "이 슬롯의 타입을 어떻게 만들까"라면, Abstract Factory는 "이 환경에서 함께
+            움직여야 하는 타입 묶음을 어떻게 일관되게 고를까"에 가깝다. Java UI 예제로는 Windows 버튼과
+            Windows 체크박스, macOS 버튼과 macOS 체크박스를 섞지 않는 구조가 전형적이다.
+          </p>
+
+          <div class="split">
+            <div>
+              <p class="code-title">Java: 같은 프로토콜 제품군을 한 factory로 묶기</p>
+              <pre><code>interface Driver { void drive(); }
+interface Monitor { void sample(); }
+
+interface ProtocolKit {
+  Driver newDriver();
+  Monitor newMonitor();
+}
+
+final class AxiKit implements ProtocolKit {
+  public Driver newDriver() { return new AxiDriver(); }
+  public Monitor newMonitor() { return new AxiMonitor(); }
+}
+
+final class Agent {
+  private final Driver driver;
+  private final Monitor monitor;
+
+  Agent(ProtocolKit kit) {
+    this.driver = kit.newDriver();
+    this.monitor = kit.newMonitor();
+  }
+}</code></pre>
+            </div>
+            <div>
+              <p class="code-title">UVM: config object로 family 결정을 한곳에 모으기</p>
+              <pre><code>class protocol_cfg extends uvm_object;
+  `uvm_object_utils(protocol_cfg)
+  uvm_object_wrapper driver_type;
+  uvm_object_wrapper monitor_type;
+endclass
+
+class my_agent extends uvm_agent;
+  protocol_cfg cfg;
+  my_driver drv;
+  my_monitor mon;
+
+  function void build_phase(uvm_phase phase);
+    if (!uvm_config_db#(protocol_cfg)::get(
+      this, "", "protocol_cfg", cfg
+    )) `uvm_fatal("CFG", "missing protocol_cfg")
+
+    $cast(drv, cfg.driver_type.create_object("drv"));
+    $cast(mon, cfg.monitor_type.create_object("mon"));
+  endfunction
+endclass</code></pre>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            UVM에서 위 코드는 개념 비교용이다. 실제 컴포넌트 생성은 parent 인자와 hierarchy가 중요하므로
+            보통 <code>type_id::create("name", this)</code>와 factory override를 더 많이 쓴다.
+          </div>
+        </article>
+      </section>
+
+      <section id="builder" class="band">
+        <article class="deep-card">
+          <div class="deep-head">
+            <div>
+              <h3>Builder</h3>
+              <p>필수/선택 값이 많고 조립 순서가 중요한 객체를 단계적으로 만든다. 긴 생성자와 boolean 인자 지옥을 줄인다.</p>
+            </div>
+            <span class="badge">복잡한 구성값 조립</span>
+          </div>
+
+          <div class="grid two">
+            <div>
+              <h4>좋은 신호</h4>
+              <ul>
+                <li>생성자 인자가 5개 이상이고, 그중 몇 개는 선택값이다.</li>
+                <li>객체가 immutable이면 좋겠지만 만들 때는 여러 값을 누적해야 한다.</li>
+                <li>UVM test에서 env/agent config를 단계적으로 구성한 뒤 하위 컴포넌트에 전달한다.</li>
+              </ul>
+            </div>
+            <div>
+              <h4>나쁜 신호</h4>
+              <ul>
+                <li>단순 DTO에 builder를 붙여 코드량만 늘린다.</li>
+                <li>검증 없이 모든 값을 optional로 둬서 런타임 fatal만 늘어난다.</li>
+                <li>UVM config_db를 전역 잡동사니 보관함처럼 쓴다.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="split">
+            <div>
+              <p class="code-title">Java: readable config builder</p>
+              <pre><code>final class AgentConfig {
+  final boolean active;
+  final int timeoutCycles;
+  final String virtualInterface;
+
+  private AgentConfig(Builder b) {
+    this.active = b.active;
+    this.timeoutCycles = b.timeoutCycles;
+    this.virtualInterface = b.virtualInterface;
+  }
+
+  static class Builder {
+    private boolean active = true;
+    private int timeoutCycles = 1000;
+    private String virtualInterface;
+
+    Builder passive() { active = false; return this; }
+    Builder timeout(int cycles) {
+      timeoutCycles = cycles;
+      return this;
+    }
+    Builder vif(String name) {
+      virtualInterface = name;
+      return this;
+    }
+    AgentConfig build() {
+      if (virtualInterface == null) {
+        throw new IllegalStateException("vif required");
+      }
+      return new AgentConfig(this);
+    }
+  }
+}</code></pre>
+            </div>
+            <div>
+              <p class="code-title">UVM: test가 config를 조립하고 config_db로 전달</p>
+              <pre><code>class agent_cfg extends uvm_object;
+  `uvm_object_utils(agent_cfg)
+  uvm_active_passive_enum is_active = UVM_ACTIVE;
+  int unsigned timeout_cycles = 1000;
+  virtual bus_if vif;
+endclass
+
+class smoke_test extends uvm_test;
+  function void build_phase(uvm_phase phase);
+    agent_cfg cfg = agent_cfg::type_id::create("cfg");
+    cfg.is_active = UVM_PASSIVE;
+    cfg.timeout_cycles = 5000;
+    if (!uvm_config_db#(virtual bus_if)::get(
+      this, "", "vif", cfg.vif
+    )) `uvm_fatal("NOVIF", "missing vif")
+
+    uvm_config_db#(agent_cfg)::set(
+      this, "env.agent", "cfg", cfg
+    );
+    super.build_phase(phase);
+  endfunction
+endclass</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="prototype">
+        <article class="deep-card">
+          <div class="deep-head">
+            <div>
+              <h3>Prototype</h3>
+              <p>새 객체를 클래스 이름으로 만들지 않고, 이미 준비된 객체를 복제해 시작한다. 런타임 상태를 가진 템플릿이 핵심이다.</p>
+            </div>
+            <span class="badge">복제 기반 생성</span>
+          </div>
+
+          <p>
+            Prototype은 단순한 복사가 아니라 "구체 타입을 몰라도 같은 타입의 새 객체를 얻는다"는 점이 중요하다.
+            UVM의 <code>uvm_object</code>는 <code>create</code>, <code>copy</code>, <code>clone</code> 같은 공통 연산을 제공하므로
+            transaction 계열에서 이 감각을 자주 만나게 된다.
+          </p>
+
+          <div class="split">
+            <div>
+              <p class="code-title">Java: copy 메서드로 템플릿 transaction 복제</p>
+              <pre><code>final class Packet {
+  private final int addr;
+  private final int data;
+  private final boolean write;
+
+  Packet(int addr, int data, boolean write) {
+    this.addr = addr;
+    this.data = data;
+    this.write = write;
+  }
+
+  Packet withData(int newData) {
+    return new Packet(addr, newData, write);
+  }
+}
+
+Packet writeTemplate = new Packet(0x1000, 0, true);
+Packet first = writeTemplate.withData(0x55);
+Packet second = writeTemplate.withData(0xaa);</code></pre>
+            </div>
+            <div>
+              <p class="code-title">UVM: clone/copy로 sequence item 복제</p>
+              <pre><code>class bus_item extends uvm_sequence_item;
+  `uvm_object_utils(bus_item)
+  rand bit [31:0] addr;
+  rand bit [31:0] data;
+  rand bit        write;
+
+  function void do_copy(uvm_object rhs);
+    bus_item rhs_;
+    super.do_copy(rhs);
+    if (!$cast(rhs_, rhs)) `uvm_fatal("CAST", "bad copy")
+    addr  = rhs_.addr;
+    data  = rhs_.data;
+    write = rhs_.write;
+  endfunction
+endclass
+
+bus_item base_item, next_item;
+base_item = bus_item::type_id::create("base_item");
+base_item.addr = 'h1000;
+base_item.write = 1;
+$cast(next_item, base_item.clone());
+next_item.data = 'h55;</code></pre>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="singleton" class="band">
+        <article class="deep-card">
+          <div class="deep-head">
+            <div>
+              <h3>Singleton</h3>
+              <p>인스턴스를 하나로 제한하고 전역 접근 지점을 둔다. 강력하지만 테스트 격리와 숨은 의존성을 쉽게 망친다.</p>
+            </div>
+            <span class="badge">전역 접근의 유혹</span>
+          </div>
+
+          <div class="callout warn">
+            Singleton은 "편하다"와 "좋다"가 자주 헷갈리는 패턴이다. 공유 상태가 필요하다는 말이 곧
+            Singleton이 필요하다는 뜻은 아니다. 가능하면 의존성 주입, 명시적 context, config object부터 검토한다.
+          </div>
+
+          <div class="split">
+            <div>
+              <p class="code-title">Java: enum singleton은 간결하지만 의존성이 숨는다</p>
+              <pre><code>enum RunRegistry {
+  INSTANCE;
+
+  private final Map&lt;String, String&gt; values = new HashMap&lt;&gt;();
+
+  void put(String key, String value) {
+    values.put(key, value);
+  }
+
+  Optional&lt;String&gt; get(String key) {
+    return Optional.ofNullable(values.get(key));
+  }
+}
+
+RunRegistry.INSTANCE.put("mode", "smoke");</code></pre>
+            </div>
+            <div>
+              <p class="code-title">UVM: factory singleton과 config_db의 전역성</p>
+              <pre><code>// UVM factory는 전역 factory처럼 동작한다.
+uvm_factory f;
+f = uvm_factory::get();
+f.print();
+
+// config_db도 static API라 어디서든 접근 가능하지만,
+// scope를 좁혀야 재사용성이 유지된다.
+uvm_config_db#(agent_cfg)::set(
+  this, "env.agent", "cfg", cfg
+);</code></pre>
+            </div>
+          </div>
+
+          <p>
+            UVM을 배울 때 "factory는 Singleton인가?"라는 질문보다 중요한 것은 "전역 진입점이 왜 필요한가,
+            그리고 그 전역성이 내 테스트 재사용성을 어디까지 오염시키는가"다. factory는 override를 중앙에서
+            적용하기 위해 전역 접근이 필요하지만, 사용자 config는 scope를 좁히는 습관이 중요하다.
+          </p>
+        </article>
+      </section>
+
+      <section id="uvm-map">
+        <h2>UVM에서 보이는 패턴</h2>
+        <p>
+          UVM은 GoF 패턴을 교과서적으로 흉내 내기보다, 검증 환경 재사용을 위해 패턴 아이디어를 프레임워크
+          기능으로 흡수한 쪽에 가깝다. 그래서 이름이 같지 않아도 구조가 보이면 학습 속도가 빨라진다.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>UVM 기능</th>
+              <th>가까운 패턴 감각</th>
+              <th>읽는 법</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>type_id::create()</code>, factory override</td>
+              <td>Factory Method, Abstract Factory 일부</td>
+              <td>생성 호출은 고정하고 실제 타입을 테스트/설정에서 바꾼다.</td>
+            </tr>
+            <tr>
+              <td><code>uvm_config_db</code></td>
+              <td>Builder, Registry, Service Locator의 위험</td>
+              <td>config object를 조립해 hierarchy scope로 전달한다. 전역 scope 남용은 피한다.</td>
+            </tr>
+            <tr>
+              <td><code>uvm_sequence</code></td>
+              <td>Command, Template Method</td>
+              <td>실행할 stimulus를 객체로 만들고 sequencer/driver 협업으로 수행한다.</td>
+            </tr>
+            <tr>
+              <td>analysis port/export/imp</td>
+              <td>Observer, Mediator 일부</td>
+              <td>producer가 subscriber 구체 타입을 몰라도 transaction을 흘려보낸다.</td>
+            </tr>
+            <tr>
+              <td>callbacks</td>
+              <td>Strategy, Decorator 일부</td>
+              <td>기존 컴포넌트 소스 변경 없이 전후 동작을 끼워 넣는다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="anti-patterns" class="band">
+        <h2>주의할 지점</h2>
+        <div class="grid two">
+          <article class="card">
+            <h3>패턴 중독</h3>
+            <p>
+              패턴은 복잡도를 줄이기 위한 도구인데, 작은 문제에 먼저 적용하면 오히려 코드가 설명서를 요구하게 된다.
+              먼저 중복, 변경 압력, 테스트 불편함이 실제로 있는지 확인한다.
+            </p>
+          </article>
+          <article class="card">
+            <h3>UVM 전역 상태 남용</h3>
+            <p>
+              factory와 config_db는 편하지만, scope가 넓을수록 재사용성이 떨어진다. 특히 wildcard와 전역 set은
+              작은 예제에서는 편하고 큰 환경에서는 추적 비용이 커진다.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Java 예제를 그대로 UVM에 이식</h3>
+            <p>
+              Java 패턴은 언어 레벨 객체 설계이고, UVM은 simulation phase와 hierarchy가 있는 프레임워크다.
+              "같은 의도"를 찾되, 코드는 UVM 관용구를 따른다.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Singleton을 설정 저장소로 쓰기</h3>
+            <p>
+              공유 설정이 필요하면 config object를 만들고 필요한 범위에 전달한다. 어디서든 꺼내 쓰는 구조는
+              테스트 순서, reset, 병렬 실행에서 문제를 만든다.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="sources">
+        <h2>자료 출처</h2>
+        <p>
+          이 HTML은 아래 자료를 참고해 재구성한 학습용 원문이다. 외부 글의 예제나 문장을 그대로 복제하지 않고,
+          패턴 의도와 UVM 동작을 바탕으로 새 예제를 작성했다.
+        </p>
+        <ul class="source-list">
+          <li><a href="https://refactoring.guru/design-patterns/catalog">Refactoring.Guru - Design Patterns Catalog</a></li>
+          <li><a href="https://refactoring.guru/design-patterns/creational-patterns">Refactoring.Guru - Creational Design Patterns</a></li>
+          <li><a href="https://sourcemaking.com/design_patterns">SourceMaking - Design Patterns</a></li>
+          <li><a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.1a/html/files/base/uvm_factory-svh.html">Verification Academy - UVM Factory Reference</a></li>
+          <li><a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.1c/html/files/base/uvm_object-svh.html">Verification Academy - uvm_object Reference</a></li>
+          <li><a href="https://www.accellera.org/downloads/standards/uvm">Accellera - UVM Standards Download</a></li>
+          <li><a href="https://github.com/accellera-official/uvm-core">Accellera - UVM Core Reference Implementation</a></li>
+          <li><a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf">Accellera - UVM 1.2 User's Guide</a></li>
+          <li><a href="https://blogs.sw.siemens.com/verificationhorizons/2023/01/25/the-uvm-factory-revealed-part-2/">Verification Horizons - The UVM Factory Revealed, Part 2</a></li>
+          <li><a href="https://dvcon-proceedings.org/wp-content/uploads/demystifying-the-uvm-configuration-database.pdf">DVCon - Demystifying the UVM Configuration Database</a></li>
+          <li><a href="https://blogs.sw.siemens.com/verificationhorizons/2020/11/02/the-uvm-config-db-and-scope/">Verification Horizons - The UVM Config DB and Scope</a></li>
+        </ul>
+        <p class="footer-note">
+          다음 확장 후보: Structural 패턴 상세 장, Behavioral 패턴 상세 장, 각 패턴별 Java/UVM 실습 파일,
+          그리고 패턴별 "언제 쓰지 말아야 하는가" 체크리스트.
+        </p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
